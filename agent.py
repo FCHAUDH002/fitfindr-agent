@@ -1,16 +1,10 @@
 """
 The FitFindr planning loop.
 
-This is the file that makes FitFindr an agent rather than a script. It decides
-which tool to run next based on what the last one returned.
+Parses the request, searches the listings, and decides whether to continue based
+on what the search returned.
 
-If your loop calls all three tools no matter what comes back, you have a list
-of function calls. A loop looks at the last result before it picks the next
-step. **That branch is the graded part of this unit.**
-
-Build and test your three tools in `tools.py` first. Then come here.
-
-    python agent.py          runs both example paths below
+    python agent.py          runs one query that matches and one that does not
 """
 
 import re
@@ -25,15 +19,10 @@ from generate import ModelUnavailable
 
 def new_session(query: str, wardrobe: dict) -> dict:
     """
-    A fresh session for one user interaction.
+    A fresh session for one user request.
 
-    The session is the single source of truth for a run. Every tool result goes
-    in here, and the next tool reads it back out.
-
-    You could pass values straight from one call to the next. It would work,
-    and you would not be able to test it — you can't print a variable you have
-    already overwritten. Going through the session is what makes the state
-    visible, and unit 4 has you write a criterion about exactly that.
+    Every tool result is stored here and the next tool reads it back, so each step
+    can be inspected and tested.
     """
     return {
         "query": query,              # what the user typed
@@ -60,16 +49,11 @@ _BARE_SIZE_RE = re.compile(rf",\s*({_SIZE_WORDS})\s*$", re.I)
 
 def parse_query(query: str) -> dict:
     """
-    Pull a description, a size and a price ceiling out of what the user typed.
+    Pull a description, a size and a price limit out of the request.
 
-    Regex rather than a model call, for three reasons worth writing down: it
-    costs nothing, it returns the same answer twice (which the unit 4 state
-    criterion depends on), and when it gets something wrong the reason is
-    readable in the pattern instead of being a model's opinion.
-
-    What it gives up is phrasing it has never seen. "nothing over thirty
-    dollars" parses to no price at all, and the run then quietly ignores the
-    ceiling. That limitation is in the README rather than hidden here.
+    Uses regex instead of a model call, so it is free and gives the same answer
+    every time. The limit is phrasing it has not seen: "nothing over thirty
+    dollars" parses to no price.
 
     Returns a dict with keys `description` (str), `size` (str or None) and
     `max_price` (float or None).
@@ -95,15 +79,7 @@ def parse_query(query: str) -> dict:
 # ── planning loop ─────────────────────────────────────────────────────────────
 
 def _search(parsed: dict) -> list[dict]:
-    """
-    Call search_listings — over MCP when the server has it registered.
-
-    ⚠️ UNIT 4, MILESTONE 1. In unit 3 this function does not exist and
-    `run_agent` calls `search_listings(...)` directly. The fallback is not
-    belt-and-braces for its own sake: `python agent.py` has to keep working
-    while the MCP side is half-built, and a student whose 40 minutes ran out
-    still needs the rest of the week to run.
-    """
+    """Call search_listings over MCP, or directly if MCP is unavailable."""
     try:
         from mcp_client import call_tool
 
@@ -127,28 +103,20 @@ def run_agent(query: str, wardrobe: dict) -> dict:
     Run the loop once and return the finished session.
 
     Args:
-        query:    what the user asked for, in plain language
-                  (e.g. "vintage graphic tee under $30, size M").
-        wardrobe: a wardrobe dict — get_example_wardrobe() or
-                  get_empty_wardrobe() from utils/data_loader.py.
+        query:    what the user asked for, such as "vintage graphic tee under $30".
+        wardrobe: a wardrobe dict from utils/data_loader.py.
 
     Returns:
-        The session dict. **Check session["error"] first** — if it isn't None,
-        the run ended early and the later fields will still be None.
+        The session dict. Check session["error"] first. If it is set, the run
+        ended early and the later fields are still None.
 
-    The branch rule, stated once so the code below can be read against it:
-
-        If search_listings returns an empty list, put a message in
-        session["error"] naming what the user could change, and return the
-        session without calling suggest_outfit. Otherwise take the first
-        result, put it in session["selected_item"], and continue.
+    If the search is empty, the agent stops with a message about what to change.
+    Otherwise it uses the first result and continues.
     """
     session = new_session(query, wardrobe)
     steps = 0
 
-    # ⚠️ UNIT 4, MILESTONE 2 — everything in the try/except is unit 3 code; the
-    # handler around it is what unit 4 adds, so that a bad key produces a
-    # sentence rather than a stack trace.
+    # A bad key or lost connection gives a clear message, not a stack trace.
     try:
         steps += 1
         trace.check_iterations(steps)
@@ -218,13 +186,7 @@ def run_agent(query: str, wardrobe: dict) -> dict:
 
 
 def _nothing_found_message(parsed: dict) -> str:
-    """
-    What to say when the search comes back empty.
-
-    "No results" is not this message. This one names the three things the user
-    actually controls, and says which of them were in play — a ceiling they
-    never set is not a ceiling worth suggesting they raise.
-    """
+    """Explain an empty search and suggest changes, using only the filters that were set."""
     tried = [f"description {parsed['description']!r}"]
     if parsed["size"]:
         tried.append(f"size {parsed['size']}")
@@ -273,6 +235,5 @@ if __name__ == "__main__":
     ))
 
     print(
-        "\nThe second one should stop before the fit card. If both paths look "
-        "the same,\nthe branch isn't doing anything yet."
+        "\nThe second one should stop before the fit card."
     )

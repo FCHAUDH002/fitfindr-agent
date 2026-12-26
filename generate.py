@@ -1,30 +1,8 @@
 """
-The one place FitFindr talks to the model.
+The only place FitFindr calls the model.
 
-Two of your three tools call out to a service. Everything that does goes
-through `generate()` below.
-
-That matters more in unit 3 than it did in unit 1, because an agent run is
-several requests rather than one. A student iterating on a loop will cross the
-per-minute limit within a few minutes. Rather than three hundred people each
-writing their own pacing code, the pacing lives here, once.
-
-What this does for you:
-
-  • Paces requests so you stay under the per-minute limit, and says when it's
-    waiting. A pause is the limiter doing its job, not a hang.
-  • Reuses answers to prompts already sent, while you're building. Turned off
-    for evaluation runs.
-  • Stops if a session makes an unreasonable number of calls, rather than
-    silently draining your day's allowance. A runaway agent loop is the
-    classic way to do that.
-  • Retries when the service says you're going too fast.
-  • Returns a readable message when the model can't be reached, instead of a
-    stack trace. Unit 4 Milestone 2 has you trigger exactly that on purpose.
-  • Counts your calls and the tokens they used, so quota — and cost — are
-    numbers you can see rather than numbers you multiply off a pricing page.
-
-The model name and the temperature live in config.py, not here.
+Handles rate limiting, caching, retries, a request budget, token counts, and
+readable errors. The model name and temperature are in config.py.
 """
 
 import hashlib
@@ -50,14 +28,7 @@ class QuotaGuard(Exception):
 
 
 class ModelUnavailable(Exception):
-    """
-    Raised when the model can't be reached at all — a bad key, no network, a
-    model name that doesn't resolve.
-
-    This exists so your agent can catch one specific thing and say something
-    useful, instead of showing a user a stack trace. Unit 4 Milestone 2 has you
-    trigger it deliberately by changing one character of your key.
-    """
+    """Raised when the model can't be reached: a bad key, no network, or a wrong model name."""
 
 
 # ─── Cache ───────────────────────────────────────────────────────────────────

@@ -1,16 +1,6 @@
 """
-The runs your test needs. ← UNIT 4, MILESTONE 3
-
-Each of your five criteria needs something run against it. A criterion about
-the empty-search branch needs an impossible query. One about the fit card needs
-the same item run more than once. Working that out is Milestone 3's first step,
-and this file is where you write it down.
-
-`run_eval.py` runs everything here five times and writes the run log — five
-because your criteria are written out of five.
-
-Three scenarios are filled in to show the shape. Add or change whatever your
-own criteria need — these are a starting point, not a fixed set.
+The queries that run_eval.py runs five times each, one or more per criterion in
+criteria.md.
 """
 
 SCENARIOS = [
@@ -29,14 +19,14 @@ SCENARIOS = [
         "criterion": 2,
     },
     {
-        # A user with nothing saved. One of unit 4's three failure modes.
+        # A user with nothing saved.
         "name": "empty wardrobe",
         "query": "denim jacket under $50",
         "wardrobe": "empty",
         "criterion": 5,
     },
     {
-        # State check: does the item search found match what suggest_outfit  actually received? Any normal matching query works here.
+        # State check: does the item search found match what suggest_outfit actually received? Any normal matching query works here.
         "name": "selected item matches what suggest_outfit received",
         "query": "denim jacket under $50",
         "wardrobe": "example",

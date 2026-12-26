@@ -1,12 +1,4 @@
-"""
-Settings for FitFindr.
-
-Everything you're likely to change lives here, at the top, on purpose.
-
-Two of these come up in the brief by name. If your fit cards come out
-word-for-word identical every time, it is one of the two things below —
-either the cache handed back an answer it already had, or TEMPERATURE is 0.
-"""
+"""Settings for FitFindr."""
 
 import os
 import sys
@@ -35,7 +27,7 @@ if sys.platform == "win32":
             pass
 
 
-# ─── The two settings the brief tells you about ──────────────────────────────
+# ─── Model output ────────────────────────────────────────────────────────────
 
 # How much the model varies between runs. 0.0 gives you the same words every
 # time; higher gives you more variation. Fit cards want variation — a caption
@@ -52,10 +44,7 @@ CACHE_ENABLED = os.getenv("AI201_CACHE", "1") != "0"
 
 # ─── The agent loop ──────────────────────────────────────────────────────────
 
-# The most common architectural failure in production agents is a missing stop
-# condition — the loop runs forever, burning quota with nothing to show for it.
-# Your loop this unit is short enough that you may never hit this. Keep it
-# anyway; it's the habit that matters.
+# Stop condition, so the loop can never run forever.
 MAX_ITERATIONS = 10
 
 # How many search results to consider. The agent uses the first one.

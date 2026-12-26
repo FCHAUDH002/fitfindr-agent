@@ -1,29 +1,10 @@
 """
-Calling an MCP tool from your agent. ← UNIT 4
+Calls a tool on the MCP server over stdio and returns a normal Python value.
 
-This is the plumbing, and it's given to you. Connecting over stdio and turning
-the protocol's response back into a Python value is fiddly and it isn't the
-lesson. What *is* the lesson is on the other side, in `mcp_server.py`: writing
-a tool description and typed inputs that something other than your own code can
-read.
+    results = call_tool("search_listings", {"description": "graphic tee", "max_price": 30})
 
-Use it like this, in `run_agent()`:
-
-    from mcp_client import call_tool
-
-    results = call_tool("search_listings", {
-        "description": "graphic tee",
-        "max_price": 30,
-    })
-
-`results` comes back as the same list of dicts `search_listings` returned when
-you called it directly. **That's the promise: the call changes shape, the
-return value does not.** If it does change, that difference is information —
-usually it means your tool was returning something you hadn't noticed.
-
-Every call starts the server, asks, and stops it again. That's slower than
-holding a connection open and it is much easier to reason about, which is the
-right trade for one unit.
+Each call starts the server and stops it again. That is slower than keeping a
+connection open, but simpler.
 """
 
 import asyncio
@@ -86,7 +67,7 @@ async def _call(name: str, arguments: dict):
                 raise MCPError(
                     f"The server doesn't offer a tool called '{name}'.\n"
                     f"It offers: {', '.join(sorted(available)) or '(nothing yet)'}\n"
-                    f"Register your tool in mcp_server.py — that's Milestone 1."
+                    f"Register your tool in mcp_server.py."
                 )
 
             result = await session.call_tool(name, arguments)
@@ -163,7 +144,7 @@ if __name__ == "__main__":
 
     if not tools:
         print("The server is running but offers no tools yet.")
-        print("Register one in mcp_server.py — that's Milestone 1.")
+        print("Register one in mcp_server.py.")
         sys.exit(0)
 
     for tool in tools:

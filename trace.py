@@ -1,28 +1,9 @@
 """
-A trace: a printed record of what your agent did, step by step, in order.
+Records what the agent did, step by step, in order.
 
-Right now, when your agent does something strange, your only evidence is the
-final output. A trace turns that into a sequence you can point at.
-
-You'll add trace calls to your loop in unit 4, Milestone 2. The formatting is
-done for you here so you're not fighting alignment — what's yours is deciding
-*where* the calls go, which is the part that makes the trace worth reading.
-
-Use it like this, inside `run_agent()`:
-
-    from trace import step, start_trace, get_trace
-
-    start_trace()
-    ...
-    step("search_listings", inputs={"description": desc, "max_price": 30},
-         returned=results)
-
-At the end, `get_trace()` gives you the whole thing as text, ready to paste
-into your README under **Loop Trace**.
-
-Two things the rubric wants to see in it: every tool call in order, and the
-MCP call visible among them. If you moved `search_listings` onto MCP, say so
-in the step name — `search_listings (via MCP)` is enough.
+    start_trace()                     clear the trace
+    step(name, inputs, returned)      record one step
+    get_trace()                       the whole trace as text
 """
 
 import config
@@ -65,7 +46,7 @@ def step(name: str, inputs=None, returned=None, note: str = "") -> None:
 
 
 def get_trace() -> str:
-    """The whole trace as text, ready to paste into your README."""
+    """The whole trace as text."""
     return "\n".join(_lines)
 
 
@@ -92,13 +73,7 @@ def _short(value, limit: int = 110) -> str:
 
 
 def check_iterations(count: int) -> None:
-    """
-    Stop condition. Raise if the loop has gone round too many times.
-
-    Your loop this unit is short enough that you may never hit this. Keep the
-    call anyway — a missing stop condition is the most common architectural
-    failure in production agents, and the habit is the point.
-    """
+    """Stop condition. Raise if the loop has gone round too many times."""
     if count > config.MAX_ITERATIONS:
         raise RuntimeError(
             f"The loop ran {count} times, past MAX_ITERATIONS "
